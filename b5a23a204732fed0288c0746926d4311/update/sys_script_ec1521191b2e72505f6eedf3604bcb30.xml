@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>false</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>wm_task</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition table="wm_task">u_promise_to_payCHANGESTOtrue^u_ptp_commitment_dateISNOTEMPTY^EQ<item endquery="false" field="u_promise_to_pay" goto="false" newquery="false" operator="CHANGESTO" or="false" value="true"/>
+            <item endquery="false" field="u_ptp_commitment_date" goto="false" newquery="false" operator="ISNOTEMPTY" or="false" value=""/>
+            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
+        </filter_condition>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>ptp creation via wo task</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current, previous) {
+
+
+
+    if (!current.u_promise_to_pay) {
+
+        return;
+    }
+
+    if (previous && previous.u_promise_to_pay == true) {
+
+        return;
+    }
+
+    if (!current.u_ptp_commitment_date) {
+
+        return;
+    }
+
+    if (!current.parent) {
+
+        return;
+    }
+
+    var woGR = new GlideRecord('wm_order');
+    if (!woGR.get(current.parent)) {
+
+        return;
+    }
+
+    if (!woGR.initiated_from) {
+
+        return;
+    }
+
+    var caseGR = new GlideRecord('sn_customerservice_collection_case');
+    if (!caseGR.get(woGR.initiated_from)) {
+
+        return;
+    }
+
+
+    var checkPTP = new GlideRecord('sn_customerservice_promise_to_pay');
+    checkPTP.addQuery('u_collection_case', caseGR.sys_id);
+    checkPTP.addQuery('u_ptp_date', current.u_ptp_commitment_date);
+    checkPTP.query();
+
+    if (checkPTP.hasNext()) {
+
+        return;
+    }
+
+    var ptpGR = new GlideRecord('sn_customerservice_promise_to_pay');
+    ptpGR.initialize();
+
+    ptpGR.u_collection_case = caseGR.sys_id;
+    ptpGR.u_ptp_date = current.u_ptp_commitment_date;
+    ptpGR.assigned_to = current.assigned_to;
+
+    ptpGR.u_loan_number = caseGR.getDisplayValue('u_loan_number');
+    ptpGR.u_status = '1';
+    ptpGR.u_payment = 'pending';
+
+    var loanGR = new GlideRecord('sn_customerservice_loan_master');
+    if (loanGR.get(caseGR.u_loan_number)) {
+        ptpGR.u_ptp_amount = loanGR.u_outstanding_amount;
+    }
+
+    var id = ptpGR.insert();
+
+
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>Sakshi.Singh</sys_created_by>
+        <sys_created_on>2026-01-19 04:13:41</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>ec1521191b2e72505f6eedf3604bcb30</sys_id>
+        <sys_mod_count>6</sys_mod_count>
+        <sys_name>ptp creation via wo task</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Global" source="global">global</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Global GIT Package">b5a23a204732fed0288c0746926d4311</sys_scope>
+        <sys_update_name>sys_script_ec1521191b2e72505f6eedf3604bcb30</sys_update_name>
+        <sys_updated_by>nikhil</sys_updated_by>
+        <sys_updated_on>2026-01-29 12:13:11</sys_updated_on>
+        <template/>
+        <when>after</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=ec1521191b2e72505f6eedf3604bcb30"/>
+    <sys_claim action="INSERT_OR_UPDATE">
+        <claim_owner_scope display_value="Global GIT Package">b5a23a204732fed0288c0746926d4311</claim_owner_scope>
+        <claim_timestamp>19c09abfa3b0000001</claim_timestamp>
+        <metadata_update_name>sys_script_ec1521191b2e72505f6eedf3604bcb30</metadata_update_name>
+        <previous_claim_app_version>1.0.0</previous_claim_app_version>
+        <previous_claim_name>Global GIT Package</previous_claim_name>
+        <previous_claim_scope>b5a23a204732fed0288c0746926d4311</previous_claim_scope>
+        <sys_created_by>nikhil</sys_created_by>
+        <sys_created_on>2026-01-29 12:13:11</sys_created_on>
+        <sys_id>8d137a604732fed0288c0746926d4324</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>nikhil</sys_updated_by>
+        <sys_updated_on>2026-01-29 12:13:11</sys_updated_on>
+    </sys_claim>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>ec1521191b2e72505f6eedf3604bcb30</id>
+        <sys_created_by>Sakshi.Singh</sys_created_by>
+        <sys_created_on>2026-01-19 04:13:41</sys_created_on>
+        <sys_id>bb6565591b2e72505f6eedf3604bcbe7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Sakshi.Singh</sys_updated_by>
+        <sys_updated_on>2026-01-19 04:13:41</sys_updated_on>
+        <table>sys_script</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>
